@@ -21,6 +21,19 @@ namespace Klipsel.Native
         [StructLayout(LayoutKind.Sequential)]
         public struct CURSORINFO { public int Size, Flags; public IntPtr Cursor; public POINT Pos; }
 
+        public const uint FO_DELETE = 3;
+        public const ushort FOF_SILENT = 4, FOF_NOCONFIRMATION = 0x10, FOF_ALLOWUNDO = 0x40, FOF_NOERRORUI = 0x400, FOF_WANTNUKEWARNING = 0x4000;
+
+        /// <summary>64-bit layout; the 32-bit one is packed.</summary>
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+        public struct SHFILEOPSTRUCT
+        {
+            public IntPtr Hwnd; public uint Func; public string From; public string? To; public ushort Flags;
+            [MarshalAs(UnmanagedType.Bool)] public bool Aborted;
+            public IntPtr NameMappings; public string? ProgressTitle;
+        }
+
+        [DllImport("shell32.dll", CharSet = CharSet.Unicode)] public static extern int SHFileOperation(ref SHFILEOPSTRUCT op);
         [DllImport("user32.dll")] public static extern bool EnumDisplayMonitors(IntPtr dc, IntPtr clip, EnumMonitorsProc proc, IntPtr data);
         [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern bool GetMonitorInfo(IntPtr monitor, ref MONITORINFOEX info);
         [DllImport("shcore.dll")] public static extern int GetDpiForMonitor(IntPtr monitor, int type, out int x, out int y);

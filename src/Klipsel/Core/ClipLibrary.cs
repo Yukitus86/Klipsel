@@ -60,6 +60,21 @@ namespace Klipsel.Core
             foreach (var f in Clips(dir).Where(f => f.LastWriteTimeUtc < before)) TryDelete(f.FullName);
         }
 
+        /// <summary>Moves a file to the recycle bin. Windows asks first if the drive has none; <paramref name="cancelled"/> is the answer "no".</summary>
+        public static bool Recycle(string path, out bool cancelled)
+        {
+            var op = new Native.Win32.SHFILEOPSTRUCT
+            {
+                Func = Native.Win32.FO_DELETE, From = Path.GetFullPath(path) + "\0",
+                Flags = Native.Win32.FOF_SILENT | Native.Win32.FOF_NOCONFIRMATION | Native.Win32.FOF_ALLOWUNDO | Native.Win32.FOF_NOERRORUI | Native.Win32.FOF_WANTNUKEWARNING
+            };
+            int code = Native.Win32.SHFileOperation(ref op);
+            bool gone = !File.Exists(path);
+            cancelled = !gone && (code == 1223 || (code == 0 && op.Aborted)); // ERROR_CANCELLED
+            if (!gone && !cancelled) Log.Warn($"Could not recycle {Path.GetFileName(path)}: code {code}");
+            return gone;
+        }
+
         public static bool TryDelete(string path)
         {
             try { File.Delete(path); return true; }

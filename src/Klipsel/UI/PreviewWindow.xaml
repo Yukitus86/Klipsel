@@ -17,6 +17,7 @@
       <Button x:Name="ImagesButton" Margin="8,0,0,0" Content="Als Bild kopieren" ToolTip="9 Einzelbilder mit Zeitstempel in einem Bild, für KIs ohne Videoeingabe (Strg + B)"/>
       <Button x:Name="SaveButton" Margin="8,0,0,0" Content="Speichern" ToolTip="Strg + S"/>
       <Button x:Name="RetryButton" DockPanel.Dock="Right" Style="{StaticResource Quiet}" Margin="8,0,0,0" Content="Neu aufnehmen" ToolTip="Gleicher Bereich, gleiche Dauer (Strg + R)"/>
+      <Button x:Name="DeleteButton" DockPanel.Dock="Right" Style="{StaticResource Quiet}" Margin="8,0,0,0" Content="Löschen" ToolTip="Verschiebt den Clip in den Papierkorb und schließt die Vorschau (Entf)"/>
       <Button x:Name="FolderButton" DockPanel.Dock="Right" Style="{StaticResource Quiet}" Margin="8,0,0,0" Content="Ordner" ToolTip="Speichert den Clip und zeigt ihn im Explorer"/>
     </DockPanel>
     <TextBlock x:Name="Status" Margin="2,12,0,0" Foreground="{StaticResource Muted}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>

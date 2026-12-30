@@ -139,6 +139,7 @@ namespace Klipsel
         {
             _preview?.CloseClip(false);
             var p = _preview = new PreviewWindow(path, w, h, fps, _library, display, warning, retry);
+            p.DeleteFailed += () => _tray.Notify("Clip nicht gelöscht", Path.GetFileName(path) + " wird noch von einem anderen Programm benutzt.");
             p.Closed += (s, e) => { if (_preview == p) _preview = null; TrimWhenIdle(); };
             p.Show();
             Ui.BringToFront(p);

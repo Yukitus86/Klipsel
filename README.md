@@ -94,6 +94,7 @@ Die Aufnahme startet sofort und endet nach der eingestellten Dauer. Früher been
 | **Als Bild kopieren** | Strg + B | 9 Einzelbilder mit Zeitstempel in einem Bild |
 | **Speichern** | Strg + S | Speichert in den eingestellten Ordner |
 | **Neu aufnehmen** | Strg + R | Gleicher Bereich, gleiche Dauer |
+| **Löschen** | Entf | Verschiebt den Clip in den Papierkorb und schließt die Vorschau |
 | **Pause, Bild für Bild** | Leertaste, Pfeiltasten | |
 
 > [!TIP]

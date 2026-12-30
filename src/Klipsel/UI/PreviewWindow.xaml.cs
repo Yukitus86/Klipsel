@@ -31,6 +31,9 @@ namespace Klipsel.UI
         /// <summary>Record the same area again; the shown clip is replaced.</summary>
         public event Action? RetryRequested;
 
+        /// <summary>The clip could not be moved to the recycle bin after the window was closed.</summary>
+        public event Action? DeleteFailed;
+
         public PreviewWindow(string clip, int width, int height, double fps, ClipLibrary library, DisplayInfo display, string? warning, bool canRetry)
         {
             InitializeComponent();
@@ -57,6 +60,7 @@ namespace Klipsel.UI
             ImagesButton.Click += (o, e) => CopyImages();
             SaveButton.Click += (o, e) => Save(true);
             FolderButton.Click += (o, e) => ShowInFolder();
+            DeleteButton.Click += (o, e) => DeleteClip();
             RetryButton.Click += (o, e) => RetryRequested?.Invoke();
             PlayButton.Click += (o, e) => Toggle();
             VideoBox.MouseLeftButtonDown += (o, e) => { _press = e.GetPosition(this); _dragged = false; VideoBox.CaptureMouse(); };
@@ -121,6 +125,7 @@ namespace Klipsel.UI
             else if (ctrl && e.Key == Key.B) CopyImages();
             else if (ctrl && e.Key == Key.S) Save(true);
             else if (ctrl && e.Key == Key.R && RetryButton.IsVisible) RetryRequested?.Invoke();
+            else if (e.Key == Key.Delete) { if (!e.IsRepeat) DeleteClip(); }
             else if (e.Key == Key.Escape) Close();
             else if (e.Key == Key.Left) Step(-1);
             else if (e.Key == Key.Right) Step(1);
@@ -210,6 +215,25 @@ namespace Klipsel.UI
             catch (Exception ex) { Log.Error("Explorer could not be opened", ex); }
         }
 
+        /// <summary>Failed take: everything goes to the recycle bin, so a wrong click can be undone.</summary>
+        void DeleteClip()
+        {
+            if (_saved != null && _library.IsUnsaved(_clip) && File.Exists(_saved))
+            {
+                // The saved copy is not in use, so a problem can still be shown here. The cached original is removed on closing.
+                if (!ClipLibrary.Recycle(_saved, out bool cancelled))
+                {
+                    SetStatus(cancelled ? "Nicht gelöscht" : "Löschen fehlgeschlagen. Die Datei wird vielleicht noch von einem anderen Programm benutzt.");
+                    return;
+                }
+                CloseClip(true);
+                return;
+            }
+            _recycle = true;
+            Close();
+        }
+        bool _recycle;
+
         void VideoMove(object sender, MouseEventArgs e)
         {
             if (e.LeftButton != MouseButtonState.Pressed || _dragged || !VideoBox.IsMouseCaptured) return;
@@ -237,7 +261,28 @@ namespace Klipsel.UI
             Player.Close();
             Player.Source = null;
             base.OnClosed(e);
-            if (_library.IsUnsaved(_clip) && (_discard || _saved != null)) DeleteLater(_clip);
+            if (_recycle) RecycleLater();
+            else if (_library.IsUnsaved(_clip) && (_discard || _saved != null)) DeleteLater(_clip);
+        }
+
+        async void RecycleLater()
+        {
+            // The player releases the file with a delay.
+            for (int i = 0; i < 10; i++)
+            {
+                await Task.Delay(300);
+                if (i < 9 && InUse(_clip)) continue; // Windows itself would block for a second on a file in use
+                if (ClipLibrary.Recycle(_clip, out bool cancelled) || cancelled) return;
+            }
+            Log.Warn("Clip is still in use and was not deleted");
+            DeleteFailed?.Invoke();
+        }
+
+        static bool InUse(string path)
+        {
+            try { using (File.Open(path, FileMode.Open, FileAccess.Read, FileShare.None)) return false; }
+            catch (FileNotFoundException) { return false; }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) { return true; }
         }
 
         static async void DeleteLater(string path)
