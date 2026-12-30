@@ -58,3 +58,7 @@ tests/CoreTests            Tests; mit Ordner als Argument auch echte Aufnahmen
 ```
 
 Bauen: `powershell -ExecutionPolicy Bypass -File build.ps1`
+
+## Lizenz
+
+Du darfst Klipsel kostenlos benutzen, privat und beruflich. Quellcode und Icons zu kopieren, zu verändern oder die App weiterzuverbreiten, ist ohne Erlaubnis nicht gestattet. Details stehen in der [LICENSE](LICENSE).
