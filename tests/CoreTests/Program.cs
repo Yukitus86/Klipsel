@@ -28,11 +28,49 @@ static class Program
             using var o = File.Create(args[2]); pe.Save(o);
             return 0;
         }
+        if (args.Length == 2 && args[0] == "colors") return Colors(args[1]);
         Geometry();
         Storage();
+        foreach (var m in Displays.All()) Console.WriteLine($"      {m.Label}: white scale {m.WhiteScale}");
         if (args.Length > 1) { Probe(args[0]); return 0; }
         if (args.Length > 0) Recordings(args[0]);
         Console.WriteLine(_failed == 0 ? "ALL PASSED" : _failed + " FAILED");
+        return _failed;
+    }
+
+    /// <summary>Shows known colours on screen, records them and compares the video with the original.</summary>
+    static int Colors(string dir)
+    {
+        var cols = new[] { "FFFFFF", "C0C0C0", "808080", "404040", "101010", "FF0000", "00FF00", "0000FF", "FFC864", "3C78C8", "E0AC90", "FF5C4D" };
+        var panel = new System.Windows.Controls.Primitives.UniformGrid { Columns = 4, Rows = 3 };
+        foreach (var c in cols) panel.Children.Add(new System.Windows.Controls.Border { Background = (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString("#" + c)! });
+        var w = new System.Windows.Window { WindowStyle = System.Windows.WindowStyle.None, ResizeMode = System.Windows.ResizeMode.NoResize, ShowActivated = false, ShowInTaskbar = false, Topmost = true, Width = 480, Height = 360, Left = 40, Top = 40, Content = panel };
+        w.Show();
+        var mons = Displays.All();
+        var path = Path.Combine(dir, "colors.mp4");
+        Directory.CreateDirectory(dir);
+        var h = new System.Windows.Interop.WindowInteropHelper(w).Handle;
+        System.Threading.Tasks.Task<RecordingResult?>? t = null;
+        var start = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
+        start.Tick += (s, e) =>
+        {
+            start.Stop();
+            var rec = new Recorder(new RecordingOptions { Region = WindowList.GetBounds(h), Seconds = 1, Cursor = false, OutputPath = path, Quality = ClipQuality.High }, mons);
+            t = rec.Completion;
+            t.ContinueWith(_ => w.Dispatcher.InvokeShutdown());
+            rec.Start();
+        };
+        start.Start();
+        System.Windows.Threading.Dispatcher.Run();
+        t!.GetAwaiter().GetResult();
+        var img = FrameSheet.ReadFrames(path, 2).Last().Image;
+        for (int i = 0; i < cols.Length; i++)
+        {
+            var px = new byte[4];
+            img.CopyPixels(new System.Windows.Int32Rect(img.PixelWidth * (2 * (i % 4) + 1) / 8, img.PixelHeight * (2 * (i / 4) + 1) / 6, 1, 1), px, 4, 0);
+            int want = Convert.ToInt32(cols[i], 16), diff = new[] { Math.Abs((want >> 16) - px[2]), Math.Abs((want >> 8 & 255) - px[1]), Math.Abs((want & 255) - px[0]) }.Max();
+            Check(diff <= 6, $"colour {cols[i]} -> {px[2]:X2}{px[1]:X2}{px[0]:X2}, off by {diff}");
+        }
         return _failed;
     }
 
@@ -111,7 +149,7 @@ static class Program
     {
         Directory.CreateDirectory(dir);
         var mons = Displays.All();
-        foreach (var m in mons) Console.WriteLine($"display {m.Label}: {m.Bounds} scale {m.Scale}");
+        foreach (var m in mons) Console.WriteLine($"display {m.Label}: {m.Bounds} scale {m.Scale} white {m.WhiteScale}");
         var full = mons[0].Bounds;
         void Rec(string name, PxRect r, Action<RecordingOptions>? cfg = null)
         {

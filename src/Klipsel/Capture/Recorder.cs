@@ -139,6 +139,7 @@ namespace Klipsel.Capture
             var sources = new List<MonitorSource>();
             var composite = IntPtr.Zero;
             VideoConverter? converter = null;
+            HdrConverter? hdr = null;
             Mp4Writer? writer = null;
             AudioMixer? audio = null;
             try
@@ -148,6 +149,7 @@ namespace Klipsel.Capture
 
                 composite = D3D11.CreateTexture(gpu.Device, r.Width, r.Height, D3D11.FormatBgra, D3D11.BindRenderTarget | D3D11.BindShaderResource);
                 D3D11.ClearBlack(gpu.Device, gpu.Context, composite);
+                if (sources.Any(s => s.IsHdr)) hdr = new HdrConverter(gpu.Device, gpu.Context, composite);
                 converter = new VideoConverter(gpu.Device, gpu.Context, composite, r.Width, r.Height, w, h, _opt.Fps);
                 if (_opt.SystemAudio || _opt.Microphone) audio = new AudioMixer(_opt.SystemAudio, _opt.Microphone);
                 writer = new Mp4Writer(_opt.OutputPath, gpu, w, h, _opt.Fps, _opt.Quality, hardware, audio?.HasSources == true);
@@ -164,7 +166,7 @@ namespace Klipsel.Capture
                 int total = (int)Math.Round(_opt.Seconds * _opt.Fps), frames = 0, dropped = 0, next = 0;
                 while (next < total && !_stop)
                 {
-                    foreach (var s in sources) s.CopyTo(gpu.Context, composite, r);
+                    foreach (var s in sources) s.CopyTo(gpu.Context, composite, r, hdr);
                     if (writer.WriteFrame(converter, next)) frames++; else dropped++;
                     if (audio?.HasSources == true) audio.Pump(writer, Seconds(start), false);
 
@@ -189,7 +191,7 @@ namespace Klipsel.Capture
                 foreach (var s in sources) s.Dispose();
                 sources.Clear();
                 writer.Finish();
-                Log.Info($"Recorded {r} -> {w}x{h}, {frames} frames, {dropped} dropped, {length:0.00}s, hardware={hardware}, {new FileInfo(_opt.OutputPath).Length / 1024} KB");
+                Log.Info($"Recorded {r} -> {w}x{h}, {frames} frames, {dropped} dropped, {length:0.00}s, hdr={hdr != null}, hardware={hardware}, {new FileInfo(_opt.OutputPath).Length / 1024} KB");
                 return new RecordingResult
                 {
                     Path = _opt.OutputPath, Width = w, Height = h, Frames = frames, Dropped = dropped, Seconds = length, Hardware = hardware,
@@ -202,6 +204,7 @@ namespace Klipsel.Capture
                 audio?.Dispose();
                 writer?.Dispose();
                 converter?.Dispose();
+                hdr?.Dispose();
                 Com.Release(ref composite);
             }
         }

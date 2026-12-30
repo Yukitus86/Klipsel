@@ -26,6 +26,7 @@ namespace Klipsel.Capture
 
         readonly object _gate = new object();
         readonly PxRect _bounds;
+        readonly double _whiteScale;
         readonly Direct3D11CaptureFramePool _pool;
         readonly GraphicsCaptureSession _session;
         Direct3D11CaptureFrame? _latest;
@@ -34,6 +35,7 @@ namespace Klipsel.Capture
         public MonitorSource(IDirect3DDevice device, DisplayInfo monitor, bool cursor)
         {
             _bounds = monitor.Bounds;
+            _whiteScale = monitor.WhiteScale;
             var interop = (IGraphicsCaptureItemInterop)WindowsRuntimeMarshal.GetActivationFactory(typeof(GraphicsCaptureItem));
             var iid = IID_Item;
             var ptr = interop.CreateForMonitor(monitor.Handle, ref iid);
@@ -41,12 +43,15 @@ namespace Klipsel.Capture
             try { item = (GraphicsCaptureItem)Marshal.GetObjectForIUnknown(ptr); }
             finally { Marshal.Release(ptr); }
 
-            _pool = Direct3D11CaptureFramePool.CreateFreeThreaded(device, DirectXPixelFormat.B8G8R8A8UIntNormalized, 3, item.Size);
+            _pool = Direct3D11CaptureFramePool.CreateFreeThreaded(device, IsHdr ? DirectXPixelFormat.R16G16B16A16Float : DirectXPixelFormat.B8G8R8A8UIntNormalized, 3, item.Size);
             _pool.FrameArrived += OnFrame;
             _session = _pool.CreateCaptureSession(item);
             try { _session.IsCursorCaptureEnabled = cursor; } catch (Exception ex) { Log.Warn("Cursor option not available: " + ex.Message); }
             try { _session.IsBorderRequired = false; } catch (Exception ex) { Log.Warn("Capture border cannot be hidden: " + ex.Message); }
         }
+
+        /// <summary>With HDR on, 8 bit frames would cut off everything above 80 nits, which includes normal white.</summary>
+        public bool IsHdr => _whiteScale > 1.001;
 
         public void Start() => _session.StartCapture();
         public bool HasFrame { get { lock (_gate) return _latest != null; } }
@@ -70,7 +75,7 @@ namespace Klipsel.Capture
         }
 
         /// <summary>Copies the part of this monitor that lies inside <paramref name="region"/> to the target texture.</summary>
-        public void CopyTo(IntPtr context, IntPtr target, PxRect region)
+        public void CopyTo(IntPtr context, IntPtr target, PxRect region, HdrConverter? hdr)
         {
             lock (_gate)
             {
@@ -84,7 +89,8 @@ namespace Klipsel.Capture
                 try
                 {
                     var src = part.Offset(-_bounds.X, -_bounds.Y);
-                    D3D11.CopyRegion(context, target, part.X - region.X, part.Y - region.Y, tex,
+                    if (IsHdr) hdr!.Draw(tex, src.X, src.Y, part.X - region.X, part.Y - region.Y, src.Width, src.Height, _whiteScale);
+                    else D3D11.CopyRegion(context, target, part.X - region.X, part.Y - region.Y, tex,
                         new Box { Left = src.X, Top = src.Y, Front = 0, Right = src.Right, Bottom = src.Bottom, Back = 1 });
                 }
                 finally { Marshal.Release(tex); }

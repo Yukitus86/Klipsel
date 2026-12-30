@@ -12,6 +12,8 @@ namespace Klipsel.Core
         public PxRect Bounds, WorkArea;
         public bool Primary;
         public double Scale = 1;
+        /// <summary>Above 1 while HDR is on, see <see cref="HdrInfo"/>.</summary>
+        public double WhiteScale = 1;
         public int Number;
         public string Label => Primary ? $"Bildschirm {Number} (Haupt)" : $"Bildschirm {Number}";
     }
@@ -29,7 +31,7 @@ namespace Klipsel.Core
                 list.Add(new DisplayInfo
                 {
                     Handle = h, Bounds = ToPx(mi.Monitor), WorkArea = ToPx(mi.Work), Primary = (mi.Flags & 1) != 0,
-                    Scale = dx > 0 ? dx / 96.0 : 1
+                    Scale = dx > 0 ? dx / 96.0 : 1, WhiteScale = HdrInfo.WhiteScale(mi.Device)
                 });
                 return true;
             }, IntPtr.Zero);

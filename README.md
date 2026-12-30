@@ -45,7 +45,7 @@ Einstellungen: `%APPDATA%\Klipsel\settings.ini`, Protokoll: `%LOCALAPPDATA%\Klip
 | Aufgabe | Lösung |
 |---|---|
 | Single-EXE | .NET Framework 4.8 und WPF, beides Teil von Windows 11. .NET 8/9 hätte eine EXE von rund 60 bis 150 MB gebraucht, die Bibliotheken beim Start auspackt. |
-| Aufnahme | Windows.Graphics.Capture je Bildschirm, zusammengesetzt auf der GPU |
+| Aufnahme | Windows.Graphics.Capture je Bildschirm, zusammengesetzt auf der GPU. HDR-Bildschirme werden farbrichtig nach SDR umgerechnet. |
 | Video | Media Foundation, H.264 über die Grafikkarte, sonst automatisch per Software |
 | Ton | WASAPI, Systemaudio und Mikrofon gemischt als AAC |
 
