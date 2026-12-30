@@ -1,0 +1,24 @@
+<Window x:Class="Klipsel.UI.PreviewWindow" x:ClassModifier="internal" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Klipsel – Vorschau" Background="{StaticResource Bg}" Foreground="{StaticResource Text}" FontFamily="{StaticResource UiFont}" FontSize="13"
+        ResizeMode="CanMinimize" SizeToContent="WidthAndHeight" WindowStartupLocation="Manual" Topmost="True" UseLayoutRounding="True">
+  <StackPanel Margin="14">
+    <Border x:Name="VideoBox" Background="Black" Cursor="Hand" ToolTip="Klick: Pause. Ziehen: Clip direkt in einen Chat ziehen.">
+      <MediaElement x:Name="Player" LoadedBehavior="Manual" UnloadedBehavior="Manual" ScrubbingEnabled="True" Stretch="Uniform"/>
+    </Border>
+    <DockPanel Margin="0,8,0,0">
+      <Button x:Name="PlayButton" Style="{StaticResource Quiet}" Width="36" Padding="0" ToolTip="Abspielen/Pause (Leertaste). Pfeiltasten: Bild für Bild" AutomationProperties.Name="Abspielen oder Pause">
+        <TextBlock x:Name="PlayIcon" FontFamily="{StaticResource IconFont}" FontSize="14" Text="&#xE769;"/>
+      </Button>
+      <TextBlock x:Name="TimeText" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="10,0,2,0" Foreground="{StaticResource Muted}" Typography.NumeralAlignment="Tabular"/>
+      <Slider x:Name="Seek" Margin="8,0,0,0" VerticalAlignment="Center" Focusable="False" AutomationProperties.Name="Position"/>
+    </DockPanel>
+    <DockPanel Margin="0,10,0,0" LastChildFill="False">
+      <Button x:Name="CopyButton" Style="{StaticResource Primary}" Content="Clip kopieren" ToolTip="Speichert und kopiert die Datei für den KI-Chat (Strg + C)"/>
+      <Button x:Name="ImagesButton" Margin="8,0,0,0" Content="Als Bild kopieren" ToolTip="9 Einzelbilder mit Zeitstempel in einem Bild, für KIs ohne Videoeingabe (Strg + B)"/>
+      <Button x:Name="SaveButton" Margin="8,0,0,0" Content="Speichern" ToolTip="Strg + S"/>
+      <Button x:Name="RetryButton" DockPanel.Dock="Right" Style="{StaticResource Quiet}" Margin="8,0,0,0" Content="Neu aufnehmen" ToolTip="Gleicher Bereich, gleiche Dauer (Strg + R)"/>
+      <Button x:Name="FolderButton" DockPanel.Dock="Right" Style="{StaticResource Quiet}" Margin="8,0,0,0" Content="Ordner" ToolTip="Speichert den Clip und zeigt ihn im Explorer"/>
+    </DockPanel>
+    <TextBlock x:Name="Status" Margin="2,12,0,0" Foreground="{StaticResource Muted}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+  </StackPanel>
+</Window>
