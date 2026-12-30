@@ -28,7 +28,7 @@ namespace Klipsel.UI
             foreach (var r in FrameStrips(region, display.Bounds, t))
                 _windows.Add(new PxWindow(r) { Background = Ui.Brush("Accent"), IsHitTestVisible = false });
 
-            _time = new TextBlock { FontSize = 14, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center, Width = 50, Text = "Start …" };
+            _time = new TextBlock { FontSize = 14, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center, Width = 60, Text = "Start …" };
             System.Windows.Documents.Typography.SetNumeralAlignment(_time, FontNumeralAlignment.Tabular);
             var stop = new Button { Style = Ui.Style("Quiet"), Height = 28, Content = "Fertig", ToolTip = "Aufnahme jetzt beenden", Focusable = false };
             var cancel = new Button { Style = Ui.Style("Quiet"), Height = 28, Content = Ui.Icon("\uE711", 11), ToolTip = "Aufnahme verwerfen", Focusable = false };
@@ -43,7 +43,7 @@ namespace Klipsel.UI
             var grid = new Grid();
             grid.Children.Add(row);
             grid.Children.Add(bar);
-            var pill = new PillWindow(PillRect(region, display, 176, 40)) { Background = Ui.Brush("Bg"), Content = grid };
+            var pill = new PillWindow(PillRect(region, display, 188, 40)) { Background = Ui.Brush("Bg"), Content = grid };
             _windows.Add(pill);
             _timer.Tick += (s, e) => Update();
         }

@@ -64,6 +64,8 @@ namespace Klipsel.UI
             HotkeyButton.Click += (o, e) => Listen();
             HotkeyButton.LostKeyboardFocus += (o, e) => StopListening();
             PreviewKeyDown += OnKey;
+            // Windows reports the print key only when it is released.
+            PreviewKeyUp += (o, e) => { if (_listening && e.Key == Key.PrintScreen) OnKey(o, e); };
             Deactivated += (o, e) => StopListening();
             Closed += (o, e) => StopListening();
         }
@@ -119,7 +121,10 @@ namespace Klipsel.UI
             var key = e.Key == Key.System ? e.SystemKey : e.Key == Key.ImeProcessed ? e.ImeProcessedKey : e.Key;
             if (key == Key.Escape) { StopListening(); return; }
             if (Hotkey.IsModifier(key)) return;
-            var hk = new Hotkey(Keyboard.Modifiers, key);
+            var mods = Keyboard.Modifiers;
+            // WPF leaves the Windows key out of Keyboard.Modifiers.
+            if (Keyboard.IsKeyDown(Key.LWin) || Keyboard.IsKeyDown(Key.RWin)) mods |= ModifierKeys.Windows;
+            var hk = new Hotkey(mods, key);
             if (!hk.IsUsable) { Hint("Kombiniere die Taste mit Strg, Alt oder Win, oder nimm eine F-Taste."); return; }
             if (!_applyHotkey(hk)) { Hint($"{hk.Display} wird schon von Windows oder einem anderen Programm benutzt."); return; }
             _s.Hotkey = hk;

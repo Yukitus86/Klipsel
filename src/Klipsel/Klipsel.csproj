@@ -12,7 +12,7 @@
     <RootNamespace>Klipsel</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\Klipsel.ico</ApplicationIcon>
-    <Version>1.0.1</Version>
+    <Version>1.0.2</Version>
     <Company>Klipsel</Company>
     <Product>Klipsel</Product>
     <AssemblyTitle>Klipsel</AssemblyTitle>

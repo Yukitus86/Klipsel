@@ -107,7 +107,7 @@ namespace Klipsel
                 var result = await recorder.Completion;
                 hud.Close();
                 _recorder = null;
-                if (result == null) return;
+                if (result == null) { TrimWhenIdle(); return; }
 
                 var warning = result.Warnings.Count > 0 ? string.Join(", ", result.Warnings) : null;
                 var preview = OpenPreview(result.Path, result.Width, result.Height, fps, display, warning, true);
@@ -119,6 +119,7 @@ namespace Klipsel
                 hud?.Close();
                 _recorder = null;
                 _tray.Notify("Aufnahme fehlgeschlagen", AppPaths.Anonymize(ex.Message));
+                TrimWhenIdle();
             }
             _ = Task.Run(() => _library.CleanUp(DateTime.UtcNow));
         }

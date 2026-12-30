@@ -58,7 +58,7 @@ namespace Klipsel.Capture
         /// <summary>Raised on the recording thread when the first frame is taken.</summary>
         public event Action? Started;
 
-        /// <summary>Result is null after <see cref="Cancel"/>.</summary>
+        /// <summary>Result is null after <see cref="Cancel"/> or a stop before the first frame.</summary>
         public Task<RecordingResult?> Completion => _done.Task;
 
         public double Elapsed
@@ -108,15 +108,16 @@ namespace Klipsel.Capture
             {
                 RecordingResult? result;
                 try { result = Record(!_hardwareBroken); }
-                catch (Exception ex) when (!_hardwareBroken && !_cancel && Elapsed < 2)
+                catch (COMException ex) when (!_hardwareBroken && !_stop && Elapsed < 2)
                 {
                     // Driver or encoder trouble shows up in the first samples: retry on the software encoder.
                     Log.Error("Hardware encoder failed, retrying in software", ex);
-                    _hardwareBroken = true;
                     Interlocked.Exchange(ref _startTicks, 0);
                     result = Record(false);
+                    _hardwareBroken = true; // only now is it clear that the hardware encoder was the problem
                 }
-                if (_cancel) { TryDelete(_opt.OutputPath); result = null; }
+                if (_cancel) result = null;
+                if (result == null) TryDelete(_opt.OutputPath);
                 _done.TrySetResult(result);
             }
             catch (Exception ex)
@@ -128,7 +129,8 @@ namespace Klipsel.Capture
             finally { timeEndPeriod(1); }
         }
 
-        RecordingResult Record(bool hardware)
+        /// <summary>Returns null if the user stopped before the first frame.</summary>
+        RecordingResult? Record(bool hardware)
         {
             var r = _opt.Region;
             if (_monitors.Count == 0 || r.IsEmpty) throw new InvalidOperationException("Der Aufnahmebereich liegt auf keinem Bildschirm.");
@@ -156,7 +158,8 @@ namespace Klipsel.Capture
 
                 var wait = Stopwatch.StartNew();
                 while (!sources.All(s => s.HasFrame) && wait.ElapsedMilliseconds < 1500 && !_stop) Thread.Sleep(2);
-                if (!_stop && !sources.Any(s => s.HasFrame)) throw new InvalidOperationException("Windows liefert kein Bild für diesen Bildschirm.");
+                if (_stop) return null;
+                if (!sources.Any(s => s.HasFrame)) throw new InvalidOperationException("Windows liefert kein Bild für diesen Bildschirm.");
 
                 long start = Stopwatch.GetTimestamp();
                 Interlocked.Exchange(ref _startTicks, start);
@@ -181,7 +184,7 @@ namespace Klipsel.Capture
                     }
                 }
                 double length = Math.Min(next, total) / (double)_opt.Fps;
-                if (_cancel) return new RecordingResult();
+                if (_cancel) return null;
                 if (frames == 0) throw new InvalidOperationException("Es wurde kein Bild aufgenommen.");
                 if (audio?.HasSources == true)
                 {

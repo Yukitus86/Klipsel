@@ -15,7 +15,7 @@ namespace Klipsel.UI
     /// <summary>Panel with all screens and open windows as live thumbnails, plus the clip length.</summary>
     internal sealed class PickerWindow : PxWindow
     {
-        const double CardWidth = 172, CardHeight = 134, ThumbHeight = 92, Pad = 14, HeaderHeight = 28;
+        const double CardWidth = 172, CardHeight = 144, ThumbHeight = 92, Pad = 14, HeaderHeight = 28;
         readonly SelectionSession _session;
         readonly Settings _settings;
         readonly DisplayInfo _display;
