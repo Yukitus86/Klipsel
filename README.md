@@ -7,6 +7,8 @@ Eine einzelne EXE für Windows 11, ohne Installation, ohne Adminrechte, ohne Clo
 
 <img src="design/icons/1-sucher.svg" width="96" alt="Klipsel-Icon">
 
+![Ein Bereich wird mit der Maus aufgezogen, der Rest des Bildschirms ist abgedunkelt](docs/screenshots/bereich.png)
+
 ## Benutzung
 
 1. `Klipsel.exe` starten. Die App läuft danach im Infobereich.
@@ -29,6 +31,22 @@ Eine einzelne EXE für Windows 11, ohne Installation, ohne Adminrechte, ohne Clo
 
 Das Video lässt sich auch mit der Maus direkt in einen Chat ziehen.
 Nicht gespeicherte Clips bleiben einen Tag unter „Letzte Aufnahmen“ im Tray-Menü.
+
+## Screenshots
+
+**Fenster oder Bildschirm aus der Liste wählen**
+
+![Auswahl mit hervorgehobenem Fenster und Fensterliste am unteren Rand](docs/screenshots/fensterliste.png)
+
+**Aufnahme mit Rahmen und Countdown** (beides ist im Video nicht zu sehen)
+
+![Laufende Aufnahme mit rotem Rahmen und Countdown darunter](docs/screenshots/aufnahme.png)
+
+**Vorschau und Einstellungen**
+
+<img src="docs/screenshots/vorschau.png" width="500" alt="Vorschau mit Wiedergabe und den Knöpfen Clip kopieren, Als Bild kopieren und Speichern"> <img src="docs/screenshots/einstellungen.png" width="320" alt="Einstellungen mit Tastenkombination, Dauer, Bildrate, Qualität und Speicherort">
+
+<sub>Die Bilder zeigen die echte Oberfläche mit Demo-Inhalt.</sub>
 
 ## Gut zu wissen
 
