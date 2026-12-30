@@ -7,7 +7,7 @@ Eine einzelne EXE für Windows 11, ohne Installation, ohne Adminrechte, ohne Clo
 
 <img src="design/icons/1-sucher.svg" width="96" alt="Klipsel-Icon">
 
-![Ein Bereich wird mit der Maus aufgezogen, der Rest des Bildschirms ist abgedunkelt](docs/screenshots/bereich.png)
+![Animation: Strg + Alt + R drücken, Bereich mit der Maus aufziehen, die Aufnahme läuft mit Countdown, dann den Clip kopieren](docs/screenshots/ablauf.gif)
 
 ## Benutzung
 
@@ -33,6 +33,10 @@ Das Video lässt sich auch mit der Maus direkt in einen Chat ziehen.
 Nicht gespeicherte Clips bleiben einen Tag unter „Letzte Aufnahmen“ im Tray-Menü.
 
 ## Screenshots
+
+**Freien Bereich aufziehen**
+
+![Ein Bereich wird mit der Maus aufgezogen, der Rest des Bildschirms ist abgedunkelt](docs/screenshots/bereich.png)
 
 **Fenster oder Bildschirm aus der Liste wählen**
 
